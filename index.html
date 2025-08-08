@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo List</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gray-100 text-gray-900">
+    <div class="container bg-white mx-auto h-screen">
+        <h1 class="text-3xl text-center p-4 font-bold text-gray-700">Todo List</h1>
+        <form id="todo-form" class="w-1/2 mx-auto flex px-4 gap-2 items-center justify-center">
+            <input type="text" id="todo-input" placeholder="Add a new todo" class="w-1/2 p-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-gray-400" />
+            <button type="submit" id="todo-button" class="1/2 bg-purple-500 py-2 px-3 rounded-sm text-white"><i class="fa fa-paper-plane mr-2 text-sm"></i>Simpan</button>
+        </form>
+        <ul id="todo-list" class="w-1/2 mx-auto mt-[80px]"></ul>
+    </div>
+    <script>
+        const todoForm = document.getElementById('todo-form');
+        const todoInput = document.getElementById('todo-input');
+        const todoList = document.getElementById('todo-list');
+
+        let todos = JSON.parse(localStorage.getItem('todos')) || [];
+
+        function renderTodos() {
+            todoList.innerHTML ='';
+            todos.forEach((todo, index) => {
+                const todoItem = document.createElement('li');
+                const completedIcon = document.createElement('i');
+                completedIcon.className = 'fa fa-check text-green-500';
+                
+                todoItem.addEventListener('click', () => toggleTodo(index));
+                todoItem.className = 'flex items-center justify-between p-2 border-b border-gray-200';
+                todoItem.innerHTML = `
+                    <span class="text-gray-800">${todo.text}</span>
+                    <button class="text-red-500 hover:text-red-700" onclick="deleteTodo(${index})"><i class="fa fa-trash"></i></button>
+                `;
+                if (todo.completed) {
+                    todoItem.classList.add('line-through', 'text-gray-400');
+                    todoItem.appendChild(completedIcon);
+                    completedIcon.style.display = 'inline';
+                } else {
+                    todoItem.classList.remove('line-through', 'text-gray-400');
+                    completedIcon.style.display = 'none';
+                }
+                todoList.appendChild(todoItem); 
+            })
+        }
+        
+        function addTodo(text)
+        {
+            todos.push({text, completed: false});
+            updateStrorage();
+            renderTodos();
+        }
+        toggleTodo = (index) => {
+            console.log(`Toggling todo at index: ${index}`);
+            
+            todos[index].completed = !todos[index].completed;
+            updateStrorage();
+            renderTodos();
+        }
+
+        function deleteTodo(index) {
+            todos.splice(index, 1);
+            updateStrorage();
+            renderTodos();
+        }
+
+        function updateStrorage()
+        {
+            localStorage.setItem('todos', JSON.stringify(todos));
+        }
+        
+        todoForm.addEventListener('submit', function(event) 
+        {
+            event.preventDefault();
+            const todoText = todoInput.value.trim();
+            if (todoText) {
+                addTodo(todoText);
+                todoInput.value = '';
+            }
+        });
+        renderTodos();
+    </script>
+  </body>
+</html>
